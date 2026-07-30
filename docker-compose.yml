@@ -1,0 +1,11 @@
+﻿services:
+  ml-service:
+    build: .
+    container_name: learning-platform-ml-service
+    env_file:
+      - .env
+    ports:
+      - "8100:8100"
+    volumes:
+      - ./models:/app/models
+      - ./data:/app/data
