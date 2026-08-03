@@ -8,8 +8,9 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from .analyzer import ContentAnalyzer
 from .generator import LessonGenerator
-from .schemas import AnalyzeContentRequest, AnalyzeContentResponse, GenerateLessonRequest, GeneratedLessonResponse
+from .schemas import AnalyzeContentRequest, AnalyzeContentResponse, GenerateLessonRequest, GeneratedLessonResponse, RevisionRecommendationRequest, RevisionRecommendationResponse
 from .transformer_generator import TransformerLessonGenerator
+from .recommendation_engine import RevisionRecommendationEngine
 
 load_dotenv()
 
@@ -26,6 +27,7 @@ model_dir = os.getenv("ML_MODEL_DIR", "./models")
 analyzer = ContentAnalyzer(model_dir)
 generator = LessonGenerator(model_dir)
 transformer_generator = TransformerLessonGenerator(model_dir, generator)
+revision_recommender = RevisionRecommendationEngine(model_dir)
 
 
 @app.get("/health")
@@ -51,3 +53,8 @@ def generate_lesson(request: GenerateLessonRequest) -> GeneratedLessonResponse:
 @app.post("/content/generate-transformer", response_model=GeneratedLessonResponse)
 def generate_lesson_transformer(request: GenerateLessonRequest) -> GeneratedLessonResponse:
     return transformer_generator.generate(request)
+
+
+@app.post("/recommendations/predict", response_model=RevisionRecommendationResponse)
+def predict_revision_recommendations(request: RevisionRecommendationRequest) -> RevisionRecommendationResponse:
+    return revision_recommender.predict(request)

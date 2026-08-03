@@ -48,3 +48,32 @@ class GeneratedLessonResponse(BaseModel):
     modelInfo: dict[str, Any]
     qualityWarnings: list[str]
     source: str = "ml-generative"
+
+
+class RevisionCandidate(BaseModel):
+    lessonId: str
+    lessonTitle: str
+    courseId: str
+    concepts: list[str] = Field(default_factory=list)
+    wrongAnswersCount: int = Field(default=1, ge=0)
+    attemptCount: int = Field(default=1, ge=1)
+    questionDifficulty: float = Field(default=1, ge=0)
+    lessonProgressRate: float = Field(default=0, ge=0, le=1)
+    daysSinceLastWrongAnswer: int = Field(default=0, ge=0)
+    sourceQuestionIds: list[str] = Field(default_factory=list)
+
+
+class RevisionRecommendationPrediction(BaseModel):
+    lessonId: str
+    priority: str
+    confidence: float
+    source: str = "random-forest-revision-v1"
+
+
+class RevisionRecommendationRequest(BaseModel):
+    candidates: list[RevisionCandidate]
+
+
+class RevisionRecommendationResponse(BaseModel):
+    recommendations: list[RevisionRecommendationPrediction]
+    modelInfo: dict[str, Any]
